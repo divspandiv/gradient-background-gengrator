@@ -9,6 +9,7 @@ import { colorToParam } from '@/lib/utils';
 import { ColorSelector } from '@/components/ColorSelector';
 import { Download, RefreshCw, Plus, Trash2, Palette, Sparkles, Layers, Code, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import '@/lib/colorUtils.test';
 
 export default function GradientGenerator() {
   const {
