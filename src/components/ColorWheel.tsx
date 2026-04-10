@@ -22,6 +22,7 @@ export function ColorWheel({
 }: ColorWheelProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeControl, setActiveControl] = useState<1 | 2 | null>(null);
+  const [lastUsedControl, setLastUsedControl] = useState<1 | 2>(1);
   const [lightness, setLightness] = useState(50);
 
   useEffect(() => {
@@ -92,25 +93,36 @@ export function ColorWheel({
     };
   };
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement | HTMLDivElement>, control?: 1 | 2) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect || !canvasRef.current) return;
 
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    const pos1 = getPositionFromColorAndLightness(color1);
-    const pos2 = getPositionFromColorAndLightness(color2);
-
-    const dist1 = Math.sqrt((x - pos1.x) ** 2 + (y - pos1.y) ** 2);
-    const dist2 = Math.sqrt((x - pos2.x) ** 2 + (y - pos2.y) ** 2);
-
-    if (dist1 < 20 || dist2 < 20) {
-      setActiveControl(dist1 <= dist2 ? 1 : 2);
+    if (control) {
+      setActiveControl(control);
+      setLastUsedControl(control);
     } else {
-      const result = getColorAtPosition(x, y);
-      onColor1Change(result.color);
-      setActiveControl(1);
+      const pos1 = getPositionFromColorAndLightness(color1);
+      const pos2 = getPositionFromColorAndLightness(color2);
+
+      const dist1 = Math.sqrt((x - pos1.x) ** 2 + (y - pos1.y) ** 2);
+      const dist2 = Math.sqrt((x - pos2.x) ** 2 + (y - pos2.y) ** 2);
+
+      if (dist1 < 20 || dist2 < 20) {
+        const selectedControl = dist1 <= dist2 ? 1 : 2;
+        setActiveControl(selectedControl);
+        setLastUsedControl(selectedControl);
+      } else {
+        const result = getColorAtPosition(x, y);
+        if (lastUsedControl === 1) {
+          onColor1Change(result.color);
+        } else {
+          onColor2Change(result.color);
+        }
+        setActiveControl(lastUsedControl);
+      }
     }
   };
 
@@ -129,6 +141,7 @@ export function ColorWheel({
     } else {
       onColor2Change(result.color);
     }
+    setLastUsedControl(activeControl);
   };
 
   const handleMouseUp = () => {
@@ -171,7 +184,7 @@ export function ColorWheel({
           ref={canvasRef}
           width={size}
           height={size}
-          onMouseDown={handleMouseDown}
+          onMouseDown={(e) => handleMouseDown(e)}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
@@ -181,7 +194,8 @@ export function ColorWheel({
           className="rounded-full cursor-crosshair shadow-lg"
         />
         <div
-          className="absolute w-6 h-6 rounded-full border-3 border-white shadow-lg transform -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing"
+          onMouseDown={(e) => handleMouseDown(e, 1)}
+          className="absolute w-6 h-6 rounded-full border-3 border-white shadow-lg transform -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing z-10"
           style={{
             left: pos1.x,
             top: pos1.y,
@@ -190,7 +204,8 @@ export function ColorWheel({
           }}
         />
         <div
-          className="absolute w-6 h-6 rounded-full border-3 border-white shadow-lg transform -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing"
+          onMouseDown={(e) => handleMouseDown(e, 2)}
+          className="absolute w-6 h-6 rounded-full border-3 border-white shadow-lg transform -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing z-10"
           style={{
             left: pos2.x,
             top: pos2.y,
