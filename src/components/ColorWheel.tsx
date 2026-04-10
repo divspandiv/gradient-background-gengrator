@@ -37,9 +37,30 @@ export function ColorWheel({
   
   const wheelRef = useRef<HTMLDivElement>(null);
   const wheelRadius = 120;
+  // 使用 ref 来跟踪是否是外部更新，避免死循环
+  const isExternalUpdate = useRef(false);
+  const prevInitialColors = useRef(initialColors);
+
+  // 监听 initialColors 变化，同步更新内部状态（用于 Preset 切换）
+  useEffect(() => {
+    const newColors = initialColors.slice(0, 2);
+    const currentColors = colors.slice(0, 2);
+    
+    // 只有当 initialColors 真正变化时才更新，避免死循环
+    if (JSON.stringify(newColors) !== JSON.stringify(prevInitialColors.current.slice(0, 2))) {
+      prevInitialColors.current = initialColors;
+      isExternalUpdate.current = true;
+      setColors(newColors);
+    }
+  }, [initialColors]);
 
   // 当颜色变化时通知父组件
   useEffect(() => {
+    // 如果是外部更新导致的颜色变化，不触发回调
+    if (isExternalUpdate.current) {
+      isExternalUpdate.current = false;
+      return;
+    }
     onColorsChange(colors);
   }, [colors, onColorsChange]);
 
