@@ -7,9 +7,26 @@ A powerful Next.js application for creating stunning SVG gradient backgrounds wi
 - **Real-time Preview**: See your gradient backgrounds update instantly as you modify colors
 - **Custom Color Palettes**: Add up to 8 colors to create unique gradients
 - **Preset Templates**: Choose from professionally designed color combinations
+- **Color Wheel Selection**: Interactive color wheel for intuitive color selection
+- **Dual Color Mode**: Select two colors simultaneously on the color wheel
+- **Free Mode**: Full control over color selection
+- **Recommend Mode**: Intelligent color recommendations based on color harmony theory
+- **Color Harmony Algorithms**: Complementary, Analogous, Triadic, Split Complementary, Monochromatic
 - **API Integration**: Generate gradients programmatically via REST API
 - **SVG Export**: Download your creations as high-quality SVG files
 - **Responsive Design**: Works seamlessly on desktop and mobile devices
+
+## Color Recommendation Algorithms
+
+This project uses well-established color harmony algorithms to provide intelligent color recommendations:
+
+1. **Complementary**: Colors opposite each other on the color wheel (180° apart)
+2. **Analogous**: Colors adjacent to each other on the color wheel (30° apart)
+3. **Triadic**: Three colors equally spaced on the color wheel (120° apart)
+4. **Split Complementary**: Base color + two colors adjacent to its complement
+5. **Monochromatic**: Variations of a single color with different lightness values
+
+These algorithms ensure visually pleasing and harmonious color combinations every time.
 
 ## Getting Started
 
@@ -27,6 +44,53 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+
+## Testing
+
+### Running Tests
+
+To verify the color utility functions are working correctly, open the browser's developer console after running the development server and execute:
+
+```javascript
+runColorTests();
+```
+
+This will run a comprehensive test suite that validates:
+- Color conversion (HEX ↔ RGB ↔ HSL)
+- Color recommendation algorithms
+- Edge case handling
+
+### Manual Testing
+
+1. **Free Mode Testing**:
+   - Open the application
+   - Select "Free Mode"
+   - Drag the two color pickers on the color wheel
+   - Verify colors update in real-time
+   - Adjust the lightness slider and see the effect
+
+2. **Recommend Mode Testing**:
+   - Select "Recommend Mode"
+   - Choose a base color using the color picker
+   - Click "Apply Best Combination" to see the recommended pairing
+   - Explore the different color harmony recommendations
+   - Click on any recommendation to apply it
+
+## Usage Guide
+
+### Free Mode
+1. Click "Free Mode" button
+2. Use the color wheel to select your first color (drag the white circle)
+3. Select your second color the same way
+4. Adjust the lightness slider to fine-tune
+5. Colors will automatically update the gradient preview
+
+### Recommend Mode
+1. Click "Recommend Mode" button
+2. Select your base color using the color picker
+3. The system will display 5 different color harmony combinations
+4. Click "Apply Best Combination" for the top recommendation
+5. Or click "Apply" on any specific harmony to use that combination
 
 ## Preview
 
